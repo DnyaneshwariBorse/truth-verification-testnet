@@ -1,27 +1,34 @@
-import { QueryTruthScore } from "../generated/TruthVerification/TruthVerification";
-import { TruthScore, Verification } from "../generated/schema";
+import { BigInt, Bytes } from "@graphprotocol/graph-ts"
+import { QueryTruthScore } from "../generated/TruthVerification/TruthVerification"
+import { TruthScore, Verification } from "../generated/schema"
 
 export function handleQueryTruthScore(event: QueryTruthScore): void {
-  let id = event.transaction.hash.toHex() + "-" + event.logIndex.toString();
-  let verification = new Verification(id);
+  // Create TruthScore entity
+  let truthScore = new TruthScore(event.params.queryHash.toHex());
   
-  verification.queryHash = event.params.queryHash;
-  verification.score = event.params.score;
-  verification.blockNumber = event.block.number;
-  verification.save();
-
-  let scoreId = event.params.queryHash.toHex();
-  let truthScore = TruthScore.load(scoreId);
+  // SIMPLE AI SIMULATION - Use the score from contract event
+  // In production, this would be calculated by backend before calling contract
+  let finalScore = event.params.score;
   
-  if (truthScore == null) {
-    truthScore = new TruthScore(scoreId);
-    truthScore.user = event.transaction.from;
-    truthScore.score = event.params.score;
-    truthScore.timestamp = event.block.timestamp;
-  } else {
-    truthScore.score = event.params.score;
-    truthScore.timestamp = event.block.timestamp;
+  // Ensure score is between 0-100
+  if (finalScore.lt(BigInt.fromI32(0))) {
+    finalScore = BigInt.fromI32(0);
+  }
+  if (finalScore.gt(BigInt.fromI32(100))) {
+    finalScore = BigInt.fromI32(100);
   }
   
+  truthScore.score = finalScore;
+  truthScore.user = event.transaction.from;
+  truthScore.timestamp = event.block.timestamp;
   truthScore.save();
+  
+  // Create Verification entity
+  let verification = new Verification(
+    event.transaction.hash.toHex() + "-" + event.logIndex.toString()
+  );
+  verification.queryHash = event.params.queryHash;
+  verification.score = finalScore;
+  verification.blockNumber = event.block.number;
+  verification.save();
 }

@@ -4,11 +4,11 @@ schema:
 dataSources:
   - kind: ethereum/contract
     name: TruthVerification
-    network: arbitrum-one
+    network: sepolia
     source:
-      address: "0x51cC02dB8052390645955CF39c1Ac55531131928"
+      address: "0xb2cC09C36183D6f8fEaD4579A0eb4493a160b9a3"
       abi: TruthVerification
-      startBlock: 420786645
+      startBlock: 7775000
     mapping:
       kind: ethereum/events
       apiVersion: 0.0.7
@@ -18,8 +18,8 @@ dataSources:
         - Verification
       abis:
         - name: TruthVerification
-          file: TruthVerification/TruthVerification.json
+          file: TruthVerification\TruthVerification.json
       eventHandlers:
         - event: QueryTruthScore(indexed bytes32,uint256)
           handler: handleQueryTruthScore
-      file: TruthVerification/TruthVerification.wasm
+      file: TruthVerification\TruthVerification.wasm

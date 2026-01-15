@@ -1,34 +1,51 @@
-const { ethers } = require("hardhat");
+/**
+ * Deploy Script for Sepolia Testnet
+ * Uses automated truth scoring
+ */
+
+const hre = require("hardhat");
 
 async function main() {
-  console.log("🚀 Deploying TruthVerification...");
-  
-  // Contract deploy
-  const TruthVerification = await ethers.getContractFactory("TruthVerification");
+  console.log("🚀 Deploying TruthVerification to Sepolia Testnet...\n");
+
+  // Get the network
+  const network = hre.network.name;
+  console.log(`📡 Network: ${network}`);
+
+  // Deploy contract
+  const TruthVerification = await hre.ethers.getContractFactory("TruthVerification");
   const truth = await TruthVerification.deploy();
-  
+
   await truth.waitForDeployment();
   const contractAddress = await truth.getAddress();
-  
-  console.log("✅ TruthVerification deployed to:", contractAddress);
-  
-  // TEST DATA - 3 transactions
-  console.log("📝 Adding test truth scores...");
-  
-  const testCases = [
-    { hash: "0xabc123", score: 85 },
-    { hash: "0xdef456", score: 92 },
-    { hash: "0xghi789", score: 78 }
-  ];
-  
-  for (let i = 0; i < testCases.length; i++) {
-    const tx = await truth.verifyTruth(testCases[i].hash, testCases[i].score);
-    await tx.wait();
-    console.log(`✅ Test ${i+1}: ${testCases[i].hash} → ${testCases[i].score}`);
-  }
-  
-  console.log("\n🎉 Check Subgraph in 30 seconds!");
-  console.log("curl -X POST -H 'Content-Type: application/json' -d '{\"query\":\"{truthScores(first:3){id score}}\"}' https://api.studio.thegraph.com/query/1722808/astraeus-truth-verification/v0.0.2");
+
+  console.log("\n✅ TruthVerification deployed to:", contractAddress);
+  console.log("\n─────────────────────────────────────────────");
+  console.log("📝 NEXT STEPS:");
+  console.log("─────────────────────────────────────────────");
+  console.log(`\n1. Update your backend/.env file:`);
+  console.log(`   CONTRACT_ADDRESS=${contractAddress}`);
+  console.log(`\n2. Restart your backend server:`);
+  console.log(`   cd backend && npm start`);
+  console.log(`\n3. Test the API:`);
+  console.log(`   POST http://localhost:3000/api/verify`);
+  console.log(`\n4. Deploy subgraph to The Graph Studio for Sepolia`);
+  console.log("─────────────────────────────────────────────");
+
+  // Quick test - verify the contract works
+  console.log("\n🧪 Testing contract...");
+
+  const testHash = "0xabcdef1234567890abcdef1234567890abcdef1234567890abcdef1234567890";
+  const testScore = 85;
+
+  const tx = await truth.verifyTruth(testHash, testScore);
+  await tx.wait();
+
+  const storedScore = await truth.queryTruthScore(testHash);
+  console.log(`✅ Test verification successful! Score stored: ${storedScore}`);
+  console.log(`🔗 Transaction: ${tx.hash}`);
+
+  console.log("\n🎉 Deployment Complete!");
 }
 
 main()

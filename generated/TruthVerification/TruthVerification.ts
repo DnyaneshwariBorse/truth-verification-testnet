@@ -32,8 +32,351 @@ export class QueryTruthScore__Params {
   }
 }
 
+export class TruthVerified extends ethereum.Event {
+  get params(): TruthVerified__Params {
+    return new TruthVerified__Params(this);
+  }
+}
+
+export class TruthVerified__Params {
+  _event: TruthVerified;
+
+  constructor(event: TruthVerified) {
+    this._event = event;
+  }
+
+  get dataHash(): Bytes {
+    return this._event.parameters[0].value.toBytes();
+  }
+
+  get score(): BigInt {
+    return this._event.parameters[1].value.toBigInt();
+  }
+
+  get verifier(): Address {
+    return this._event.parameters[2].value.toAddress();
+  }
+
+  get timestamp(): BigInt {
+    return this._event.parameters[3].value.toBigInt();
+  }
+
+  get metadata(): string {
+    return this._event.parameters[4].value.toString();
+  }
+}
+
+export class ScoreUpdated extends ethereum.Event {
+  get params(): ScoreUpdated__Params {
+    return new ScoreUpdated__Params(this);
+  }
+}
+
+export class ScoreUpdated__Params {
+  _event: ScoreUpdated;
+
+  constructor(event: ScoreUpdated) {
+    this._event = event;
+  }
+
+  get dataHash(): Bytes {
+    return this._event.parameters[0].value.toBytes();
+  }
+
+  get oldScore(): BigInt {
+    return this._event.parameters[1].value.toBigInt();
+  }
+
+  get newScore(): BigInt {
+    return this._event.parameters[2].value.toBigInt();
+  }
+}
+
+export class TruthVerification__getVerificationResult {
+  value0: BigInt;
+  value1: BigInt;
+  value2: Address;
+  value3: string;
+
+  constructor(value0: BigInt, value1: BigInt, value2: Address, value3: string) {
+    this.value0 = value0;
+    this.value1 = value1;
+    this.value2 = value2;
+    this.value3 = value3;
+  }
+
+  toMap(): TypedMap<string, ethereum.Value> {
+    let map = new TypedMap<string, ethereum.Value>();
+    map.set("value0", ethereum.Value.fromUnsignedBigInt(this.value0));
+    map.set("value1", ethereum.Value.fromUnsignedBigInt(this.value1));
+    map.set("value2", ethereum.Value.fromAddress(this.value2));
+    map.set("value3", ethereum.Value.fromString(this.value3));
+    return map;
+  }
+
+  getScore(): BigInt {
+    return this.value0;
+  }
+
+  getTimestamp(): BigInt {
+    return this.value1;
+  }
+
+  getVerifier(): Address {
+    return this.value2;
+  }
+
+  get_metadata(): string {
+    return this.value3;
+  }
+}
+
 export class TruthVerification extends ethereum.SmartContract {
   static bind(address: Address): TruthVerification {
     return new TruthVerification("TruthVerification", address);
+  }
+
+  queryTruthScore(eventHash: Bytes): BigInt {
+    let result = super.call(
+      "queryTruthScore",
+      "queryTruthScore(bytes32):(uint256)",
+      [ethereum.Value.fromFixedBytes(eventHash)],
+    );
+
+    return result[0].toBigInt();
+  }
+
+  try_queryTruthScore(eventHash: Bytes): ethereum.CallResult<BigInt> {
+    let result = super.tryCall(
+      "queryTruthScore",
+      "queryTruthScore(bytes32):(uint256)",
+      [ethereum.Value.fromFixedBytes(eventHash)],
+    );
+    if (result.reverted) {
+      return new ethereum.CallResult();
+    }
+    let value = result.value;
+    return ethereum.CallResult.fromValue(value[0].toBigInt());
+  }
+
+  getVerification(dataHash: Bytes): TruthVerification__getVerificationResult {
+    let result = super.call(
+      "getVerification",
+      "getVerification(bytes32):(uint256,uint256,address,string)",
+      [ethereum.Value.fromFixedBytes(dataHash)],
+    );
+
+    return new TruthVerification__getVerificationResult(
+      result[0].toBigInt(),
+      result[1].toBigInt(),
+      result[2].toAddress(),
+      result[3].toString(),
+    );
+  }
+
+  try_getVerification(
+    dataHash: Bytes,
+  ): ethereum.CallResult<TruthVerification__getVerificationResult> {
+    let result = super.tryCall(
+      "getVerification",
+      "getVerification(bytes32):(uint256,uint256,address,string)",
+      [ethereum.Value.fromFixedBytes(dataHash)],
+    );
+    if (result.reverted) {
+      return new ethereum.CallResult();
+    }
+    let value = result.value;
+    return ethereum.CallResult.fromValue(
+      new TruthVerification__getVerificationResult(
+        value[0].toBigInt(),
+        value[1].toBigInt(),
+        value[2].toAddress(),
+        value[3].toString(),
+      ),
+    );
+  }
+
+  truthScores(param0: Bytes): BigInt {
+    let result = super.call("truthScores", "truthScores(bytes32):(uint256)", [
+      ethereum.Value.fromFixedBytes(param0),
+    ]);
+
+    return result[0].toBigInt();
+  }
+
+  try_truthScores(param0: Bytes): ethereum.CallResult<BigInt> {
+    let result = super.tryCall(
+      "truthScores",
+      "truthScores(bytes32):(uint256)",
+      [ethereum.Value.fromFixedBytes(param0)],
+    );
+    if (result.reverted) {
+      return new ethereum.CallResult();
+    }
+    let value = result.value;
+    return ethereum.CallResult.fromValue(value[0].toBigInt());
+  }
+
+  timestamps(param0: Bytes): BigInt {
+    let result = super.call("timestamps", "timestamps(bytes32):(uint256)", [
+      ethereum.Value.fromFixedBytes(param0),
+    ]);
+
+    return result[0].toBigInt();
+  }
+
+  try_timestamps(param0: Bytes): ethereum.CallResult<BigInt> {
+    let result = super.tryCall("timestamps", "timestamps(bytes32):(uint256)", [
+      ethereum.Value.fromFixedBytes(param0),
+    ]);
+    if (result.reverted) {
+      return new ethereum.CallResult();
+    }
+    let value = result.value;
+    return ethereum.CallResult.fromValue(value[0].toBigInt());
+  }
+
+  verifiers(param0: Bytes): Address {
+    let result = super.call("verifiers", "verifiers(bytes32):(address)", [
+      ethereum.Value.fromFixedBytes(param0),
+    ]);
+
+    return result[0].toAddress();
+  }
+
+  try_verifiers(param0: Bytes): ethereum.CallResult<Address> {
+    let result = super.tryCall("verifiers", "verifiers(bytes32):(address)", [
+      ethereum.Value.fromFixedBytes(param0),
+    ]);
+    if (result.reverted) {
+      return new ethereum.CallResult();
+    }
+    let value = result.value;
+    return ethereum.CallResult.fromValue(value[0].toAddress());
+  }
+
+  metadata(param0: Bytes): string {
+    let result = super.call("metadata", "metadata(bytes32):(string)", [
+      ethereum.Value.fromFixedBytes(param0),
+    ]);
+
+    return result[0].toString();
+  }
+
+  try_metadata(param0: Bytes): ethereum.CallResult<string> {
+    let result = super.tryCall("metadata", "metadata(bytes32):(string)", [
+      ethereum.Value.fromFixedBytes(param0),
+    ]);
+    if (result.reverted) {
+      return new ethereum.CallResult();
+    }
+    let value = result.value;
+    return ethereum.CallResult.fromValue(value[0].toString());
+  }
+}
+
+export class VerifyTruthCall extends ethereum.Call {
+  get inputs(): VerifyTruthCall__Inputs {
+    return new VerifyTruthCall__Inputs(this);
+  }
+
+  get outputs(): VerifyTruthCall__Outputs {
+    return new VerifyTruthCall__Outputs(this);
+  }
+}
+
+export class VerifyTruthCall__Inputs {
+  _call: VerifyTruthCall;
+
+  constructor(call: VerifyTruthCall) {
+    this._call = call;
+  }
+
+  get dataHash(): Bytes {
+    return this._call.inputValues[0].value.toBytes();
+  }
+
+  get score(): BigInt {
+    return this._call.inputValues[1].value.toBigInt();
+  }
+}
+
+export class VerifyTruthCall__Outputs {
+  _call: VerifyTruthCall;
+
+  constructor(call: VerifyTruthCall) {
+    this._call = call;
+  }
+}
+
+export class VerifyTruthWithMetadataCall extends ethereum.Call {
+  get inputs(): VerifyTruthWithMetadataCall__Inputs {
+    return new VerifyTruthWithMetadataCall__Inputs(this);
+  }
+
+  get outputs(): VerifyTruthWithMetadataCall__Outputs {
+    return new VerifyTruthWithMetadataCall__Outputs(this);
+  }
+}
+
+export class VerifyTruthWithMetadataCall__Inputs {
+  _call: VerifyTruthWithMetadataCall;
+
+  constructor(call: VerifyTruthWithMetadataCall) {
+    this._call = call;
+  }
+
+  get dataHash(): Bytes {
+    return this._call.inputValues[0].value.toBytes();
+  }
+
+  get score(): BigInt {
+    return this._call.inputValues[1].value.toBigInt();
+  }
+
+  get _metadata(): string {
+    return this._call.inputValues[2].value.toString();
+  }
+}
+
+export class VerifyTruthWithMetadataCall__Outputs {
+  _call: VerifyTruthWithMetadataCall;
+
+  constructor(call: VerifyTruthWithMetadataCall) {
+    this._call = call;
+  }
+}
+
+export class BatchVerifyCall extends ethereum.Call {
+  get inputs(): BatchVerifyCall__Inputs {
+    return new BatchVerifyCall__Inputs(this);
+  }
+
+  get outputs(): BatchVerifyCall__Outputs {
+    return new BatchVerifyCall__Outputs(this);
+  }
+}
+
+export class BatchVerifyCall__Inputs {
+  _call: BatchVerifyCall;
+
+  constructor(call: BatchVerifyCall) {
+    this._call = call;
+  }
+
+  get dataHashes(): Array<Bytes> {
+    return this._call.inputValues[0].value.toBytesArray();
+  }
+
+  get scores(): Array<BigInt> {
+    return this._call.inputValues[1].value.toBigIntArray();
+  }
+}
+
+export class BatchVerifyCall__Outputs {
+  _call: BatchVerifyCall;
+
+  constructor(call: BatchVerifyCall) {
+    this._call = call;
   }
 }
